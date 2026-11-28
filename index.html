@@ -31,9 +31,9 @@ small{color:var(--mu)}
 <body>
 <div class="wrap">
   <h1>README → <span>Landing Page</span></h1>
-  <p class="sub">GitHub link daalo. Colors, screenshots, tech-stack bar, OG image, sab auto. Free, no login.</p>
+  <p class="sub">Paste a GitHub link. Colors, screenshots, a tech-stack bar and an OG image are generated automatically. Free, no login.</p>
   <div class="row">
-    <input type="text" id="repo" placeholder="https://github.com/owner/repo  ya  owner/repo">
+    <input type="text" id="repo" placeholder="https://github.com/owner/repo or owner/repo">
     <button id="go">Generate ⚡</button>
   </div>
   <div class="row" style="margin-top:10px">
@@ -49,7 +49,7 @@ small{color:var(--mu)}
     <div class="row">
       <label>Theme
         <select id="theme">
-          <option value="auto">✨ Auto (repo ke hisaab se)</option>
+          <option value="auto">✨ Auto (unique per repo)</option>
           <option value="custom">🎨 Custom colors</option>
           <option value="dark">Dark</option><option value="light">Light</option>
           <option value="neon">Neon</option><option value="sunset">Sunset</option>
@@ -86,7 +86,7 @@ small{color:var(--mu)}
       <button id="ogb" class="alt">🖼 Download OG image</button>
       <button id="tw" class="alt">Share on X</button>
     </div>
-    <small>Download karke apne repo me <b>index.html</b> naam se daalo, Settings → Pages se deploy karo. OG image ko <b>og.png</b> naam se saath me daal do.</small>
+    <small>Save the file as <b>index.html</b> in your repo and enable it under Settings → Pages. Add the OG image next to it as <b>og.png</b>.</small>
     <iframe id="pv" title="preview"></iframe>
   </div>
 </div>
@@ -261,17 +261,17 @@ function render(){
 }
 async function run(){
   var rp=parseRepo($("repo").value);
-  if(!rp){$("msg").textContent="Valid GitHub link ya owner/repo daalo.";return}
-  $("msg").textContent="Repo la raha hoon...";
+  if(!rp){$("msg").textContent="Please enter a valid GitHub link or owner/repo.";return}
+  $("msg").textContent="Fetching repository...";
   try{
     var a=await fetch("https://api.github.com/repos/"+rp);
-    if(a.status===403)throw new Error("GitHub API limit (60/hr). Thodi der baad try karo.");
-    if(!a.ok)throw new Error("Repo nahi mila (private ya galat link?).");
+    if(a.status===403)throw new Error("GitHub API rate limit reached (60 requests/hour). Please try again later.");
+    if(!a.ok)throw new Error("Repository not found (private repo or wrong link?).");
     var r=await a.json(),md="",langs={};
     try{var b=await fetch("https://api.github.com/repos/"+rp+"/readme",{headers:{Accept:"application/vnd.github.raw"}});if(b.ok)md=await b.text()}catch(e){}
     try{var l=await fetch("https://api.github.com/repos/"+rp+"/languages");if(l.ok)langs=await l.json()}catch(e){}
     S={r:r,md:md,langs:langs};
-    $("panel").style.display="block";render();$("msg").textContent="Ready! ✅ Themes aur colors neeche badal ke dekho.";
+    $("panel").style.display="block";render();$("msg").textContent="Ready! ✅ Try different themes and colors below.";
   }catch(e){$("msg").textContent="Error: "+e.message}
 }
 
