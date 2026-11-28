@@ -132,7 +132,7 @@ function clean(html,fix,link){
   var d=document.createElement("div");d.innerHTML=html;
   d.querySelectorAll("script,iframe,style,object,embed,form,link,svg").forEach(function(e){e.remove()});
   d.querySelectorAll("*").forEach(function(e){Array.prototype.slice.call(e.attributes).forEach(function(a){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)})});
-  d.querySelectorAll("img").forEach(function(i){i.setAttribute("src",fix(i.getAttribute("src")||""));i.setAttribute("loading","lazy")});
+  d.querySelectorAll("img").forEach(function(i){i.setAttribute("src",fix(i.getAttribute("src")||""));i.setAttribute("loading","lazy");i.setAttribute("onerror","this.style.display='none'")});
   d.querySelectorAll("a").forEach(function(a){var h=a.getAttribute("href")||"";a.setAttribute("href",/^(https?:|#|mailto:)/.test(h)?h:link(h));a.setAttribute("target","_blank");a.setAttribute("rel","noopener")});
   return d.innerHTML;
 }
@@ -145,7 +145,7 @@ function cover(r,T){
 function gen(S,T,O){
   var r=S.r,md=S.md,langs=S.langs||{};
   var base="https://raw.githubusercontent.com/"+r.full_name+"/"+r.default_branch+"/";
-  var fix=function(u){return /^(https?:|data:)/.test(u)?u:base+u.replace(/^\.?\//,"")};
+  var fix=function(u){u=String(u).trim();var bm=u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\/(.+?)(?:\?.*)?$/i);if(bm)return"https://raw.githubusercontent.com/"+bm[1]+"/"+bm[2]+"/"+bm[3];if(u.slice(0,2)==="//")return"https:"+u;if(/^(https?:|data:)/i.test(u))return u;return base+u.replace(/^\.?\//,"").replace(/ /g,"%20")};
   var link=function(u){return"https://github.com/"+r.full_name+"/blob/"+r.default_branch+"/"+u.replace(/^\.?\//,"")};
   var imgs=[],re=/!\[[^\]]*\]\(([^)\s]+)|<img[^>]+src=["']([^"']+)/g,m;
   while((m=re.exec(md))){var u=m[1]||m[2];if(u&&!/shields\.io|badge|travis|codecov|workflows|\.svg(\?|$)|star-history|contrib\.rocks/i.test(u))imgs.push(fix(u))}
@@ -234,16 +234,16 @@ function gen(S,T,O){
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>'+esc(r.name)+' – '+esc(tag)+'</title><meta name="description" content="'+esc(tag)+'">'+
   '<meta property="og:title" content="'+esc(r.name)+'"><meta property="og:description" content="'+esc(tag)+'"><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">'+
-  '<link rel="icon" href="'+fav+'"><style>'+css+'</style></head><body>'+
+  '<meta name="referrer" content="no-referrer"><link rel="icon" href="'+fav+'"><style>'+css+'</style><scr'+'ipt>var __cv='+JSON.stringify(cover(r,T)).replace(/</g,"\\u003c")+';<\/script></head><body>'+
   '<div class="top"><div class="bg '+O.bg+'"><i></i><i></i></div><div class="w">'+
-  '<nav><b>'+(logo?'<img src="'+esc(logo)+'" alt="">':'')+esc(r.name)+'</b><span>'+navLinks+'</span></nav>'+
+  '<nav><b>'+(logo?'<img src="'+esc(logo)+'" alt="" onerror="this.remove()">':'')+esc(r.name)+'</b><span>'+navLinks+'</span></nav>'+
   '<header class="hero"><div class="pills">'+topics+'</div><h1>'+esc(r.name)+'</h1><p>'+esc(tag)+'</p>'+
   '<a class="btn" href="'+esc(r.html_url)+'">⭐ Star on GitHub</a>'+(codes.length?'<a class="btn o" href="#install">Get started</a>':'')+(r.homepage?'<a class="btn o" href="'+esc(r.homepage)+'">Live site</a>':'')+
   '<div class="stats"><span>★ <b>'+fmt(r.stargazers_count)+'</b> stars</span><span>⑂ <b>'+fmt(r.forks_count)+'</b> forks</span>'+(r.language?'<span>● <b>'+esc(r.language)+'</b></span>':'')+(lic?'<span><b>'+esc(lic)+'</b></span>':'')+(upd?'<span>Updated <b>'+upd+'</b></span>':'')+'</div>'+
-  '<div class="win rv"><div class="bar"><i></i><i></i><i></i></div>'+(hero?'<img src="'+esc(hero)+'" alt="'+esc(r.name)+' preview">':cover(r,T))+'</div>'+
+  '<div class="win rv"><div class="bar"><i></i><i></i><i></i></div>'+(hero?'<img src="'+esc(hero)+'" alt="'+esc(r.name)+' preview" onerror="this.onerror=null;this.outerHTML=__cv">':cover(r,T))+'</div>'+
   '</header></div></div><div class="w">'+
   (cards?'<h2 id="features" class="rv">Features</h2><div class="g">'+cards+'</div>':'')+
-  (O.gal&&gallery.length?'<h2 class="rv">Screenshots</h2><div class="gal">'+gallery.map(function(u){return'<div class="win rv"><div class="bar"><i></i><i></i><i></i></div><img src="'+esc(u)+'" alt="" loading="lazy"></div>'}).join("")+'</div>':'')+
+  (O.gal&&gallery.length?'<h2 class="rv">Screenshots</h2><div class="gal">'+gallery.map(function(u){return'<div class="win rv"><div class="bar"><i></i><i></i><i></i></div><img src="'+esc(u)+'" alt="" loading="lazy" onerror="this.closest(\'.win\').remove()"></div>'}).join("")+'</div>':'')+
   (lb?'<h2 class="rv">Built with</h2><div class="lb rv">'+lb+'</div><div class="lg">'+lg+'</div>':'')+
   (codeHtml?'<h2 id="install" class="rv">Get started</h2>'+codeHtml:'')+
   (docs?'<h2 class="rv">Learn more</h2>'+docs:'')+
