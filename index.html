@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PageMyRepo – GitHub README to a stunning landing page</title>
+<meta name="description" content="Paste a GitHub repo link, get a beautiful landing page with themes, screenshots and OG image. Free, no login.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+:root{--bg:#0b0d12;--fg:#e8eaf0;--mu:#8b93a7;--card:#141824;--ac:#6ee7b7;--bd:#232a3b}
+@media(prefers-color-scheme:light){:root{--bg:#f6f7fb;--fg:#12151f;--mu:#5b6478;--card:#fff;--bd:#dfe3ed;--ac:#0f9d6e}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 20px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1;margin:0 0 10px}h1 span{color:var(--ac)}
+p.sub{color:var(--mu);margin:0 0 24px;font-size:1.1rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;padding:11px 13px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+input[type=color]{padding:2px;width:48px;height:42px;cursor:pointer}
+input[type=text]{flex:1;min-width:240px}
+button{background:var(--ac);color:#04130d;font-weight:700;cursor:pointer;border:0}
+button.alt{background:var(--card);color:var(--fg);border:1px solid var(--bd)}
+.chip{font-size:.85rem;padding:5px 11px;border-radius:99px;background:var(--card);border:1px solid var(--bd);color:var(--mu);cursor:pointer;font-weight:500}
+.panel{display:none;margin-top:18px;padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.panel label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--mu)}
+.panel .row{gap:14px}
+#msg{margin:12px 0;color:var(--mu);min-height:1.4em}
+iframe{width:100%;height:760px;border:1px solid var(--bd);border-radius:14px;background:#fff;margin-top:16px}
+small{color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>README → <span>Landing Page</span></h1>
+  <p class="sub">GitHub link daalo. Colors, screenshots, tech-stack bar, OG image, sab auto. Free, no login.</p>
+  <div class="row">
+    <input type="text" id="repo" placeholder="https://github.com/owner/repo  ya  owner/repo">
+    <button id="go">Generate ⚡</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <small>Try:</small>
+    <span class="chip" data-r="vitejs/vite">vitejs/vite</span>
+    <span class="chip" data-r="psf/requests">psf/requests</span>
+    <span class="chip" data-r="sharkdp/bat">sharkdp/bat</span>
+    <span class="chip" data-r="tailwindlabs/tailwindcss">tailwindlabs/tailwindcss</span>
+  </div>
+  <div id="msg"></div>
+
+  <div class="panel" id="panel">
+    <div class="row">
+      <label>Theme
+        <select id="theme">
+          <option value="auto">✨ Auto (repo ke hisaab se)</option>
+          <option value="custom">🎨 Custom colors</option>
+          <option value="dark">Dark</option><option value="light">Light</option>
+          <option value="neon">Neon</option><option value="sunset">Sunset</option>
+          <option value="ocean">Ocean</option><option value="forest">Forest</option>
+          <option value="aurora">Aurora</option><option value="paper">Paper</option>
+          <option value="mono">Mono Brutal</option>
+        </select>
+      </label>
+      <label>Mode (Auto/Custom)
+        <select id="mode"><option value="dark">Dark</option><option value="light">Light</option></select>
+      </label>
+      <label id="cw" style="display:none">Colors
+        <span class="row" style="gap:6px"><input type="color" id="c1" value="#ff4d8d"><input type="color" id="c2" value="#7c5cff"></span>
+      </label>
+      <label>Background
+        <select id="bg"><option value="aurora">Aurora blobs</option><option value="mesh">Mesh glow</option><option value="grid">Grid</option><option value="dots">Dots</option><option value="none">None</option></select>
+      </label>
+      <label>Font
+        <select id="font"><option value="sans">Modern Sans</option><option value="serif">Serif</option><option value="mono">Mono</option><option value="round">Rounded</option></select>
+      </label>
+      <label>Corners
+        <select id="rad"><option value="18px">Soft</option><option value="4px">Sharp</option><option value="30px">Round</option></select>
+      </label>
+      <label>Sections
+        <span class="row" style="gap:10px;font-size:.9rem;color:var(--fg)">
+          <span><input type="checkbox" id="gal" checked> Gallery</span>
+          <span><input type="checkbox" id="docs" checked> Docs</span>
+        </span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button id="dl">⬇ Download index.html</button>
+      <button id="cp" class="alt">Copy HTML</button>
+      <button id="ogb" class="alt">🖼 Download OG image</button>
+      <button id="tw" class="alt">Share on X</button>
+    </div>
+    <small>Download karke apne repo me <b>index.html</b> naam se daalo, Settings → Pages se deploy karo. OG image ko <b>og.png</b> naam se saath me daal do.</small>
+    <iframe id="pv" title="preview"></iframe>
+  </div>
+</div>
+
+<script>
+var THEMES={
+ dark:{bg:"#0b0d12",fg:"#e8eaf0",mu:"#8b93a7",card:"#141824",ac:"#6ee7b7",ac2:"#38bdf8",bd:"#232a3b",btn:"#04130d"},
+ light:{bg:"#f7f8fc",fg:"#12151f",mu:"#5b6478",card:"#ffffff",ac:"#4f46e5",ac2:"#0ea5e9",bd:"#e1e5ee",btn:"#ffffff"},
+ neon:{bg:"#07050f",fg:"#f2eaff",mu:"#a595c9",card:"#120d24",ac:"#ff3df2",ac2:"#00f0ff",bd:"#2c1f55",btn:"#16001a"},
+ sunset:{bg:"#1a0f14",fg:"#fff1e8",mu:"#d1a99a",card:"#2a1820",ac:"#ff8a4c",ac2:"#ff4d6d",bd:"#47262f",btn:"#2a0f05"},
+ ocean:{bg:"#04121f",fg:"#e6f6ff",mu:"#7fa6bf",card:"#082238",ac:"#22d3ee",ac2:"#3b82f6",bd:"#0f3a5c",btn:"#021018"},
+ forest:{bg:"#08140d",fg:"#e9f7ec",mu:"#8fb39a",card:"#0f2417",ac:"#4ade80",ac2:"#a3e635",bd:"#1b3d29",btn:"#04140a"},
+ aurora:{bg:"#0a0b1e",fg:"#eef0ff",mu:"#9aa0d0",card:"#12143a",ac:"#a78bfa",ac2:"#34d399",bd:"#262a63",btn:"#0b0b1f"},
+ paper:{bg:"#fbf6ec",fg:"#2b2118",mu:"#7a6a58",card:"#fffdf8",ac:"#c2410c",ac2:"#d97706",bd:"#eadfc9",btn:"#ffffff"},
+ mono:{bg:"#ffffff",fg:"#000000",mu:"#555555",card:"#f1f1f1",ac:"#000000",ac2:"#555555",bd:"#000000",btn:"#ffffff"}
+};
+var FONTS={sans:"system-ui,-apple-system,Segoe UI,Roboto,sans-serif",serif:"Georgia,'Times New Roman',serif",mono:"ui-monospace,SFMono-Regular,Menlo,Consolas,monospace",round:"ui-rounded,'SF Pro Rounded',Nunito,system-ui,sans-serif"};
+var LC={JavaScript:"#f1e05a",TypeScript:"#3178c6",Python:"#3572A5",Java:"#b07219","C++":"#f34b7d",C:"#8a8a8a","C#":"#178600",Go:"#00ADD8",Rust:"#dea584",Ruby:"#701516",PHP:"#4F5D95",Swift:"#F05138",Kotlin:"#A97BFF",HTML:"#e34c26",CSS:"#563d7c",Shell:"#89e051",Dart:"#00B4AB",Vue:"#41b883",Lua:"#000080"};
+var EMO=[[/fast|speed|perform|quick|lightning/i,"⚡"],[/secur|auth|privacy|encrypt/i,"🔒"],[/easy|simple|zero|minimal/i,"✨"],[/open|free|license/i,"🌍"],[/test/i,"🧪"],[/cli|terminal|command/i,"⌨️"],[/api|rest|graphql/i,"🔌"],[/mobile|responsive|device/i,"📱"],[/\bai\b|ml|model|gpt|llm/i,"🤖"],[/plugin|extend|custom/i,"🧩"],[/doc|guide/i,"📚"],[/theme|design|ui|style/i,"🎨"],[/cross|platform|windows|mac|linux/i,"💻"],[/data|database|sql/i,"🗄️"]];
+var DEF=["🚀","🔥","💡","🛠️","🎯","🌈"];
+var $=function(i){return document.getElementById(i)},S=null,last="";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function parseRepo(v){v=v.trim().replace(/\.git$/,"").replace(/\/$/,"");var m=v.match(/github\.com\/([^\/\s]+)\/([^\/\s#?]+)/)||v.match(/^([\w.-]+)\/([\w.-]+)$/);return m?m[1]+"/"+m[2]:null}
+function plain(t){return marked.parseInline(t||"").replace(/<img[^>]*>/g,"")}
+function strip(t){return String(t||"").replace(/<[^>]+>/g,"").replace(/[*_`#>]/g,"").trim()}
+function hue(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%360}
+function lum(hex){var n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return(0.299*r+0.587*g+0.114*b)/255}
+function emoji(t,i){for(var k=0;k<EMO.length;k++)if(EMO[k][0].test(t))return EMO[k][1];return DEF[i%DEF.length]}
+
+function getTheme(r){
+  var t=$("theme").value,m=$("mode").value;
+  if(t==="auto"||t==="custom"){
+    var b=Object.assign({},THEMES[m]);
+    if(t==="auto"){var h=hue(r.full_name),L=m==="dark"?62:44;b.ac="hsl("+h+",85%,"+L+"%)";b.ac2="hsl("+((h+55)%360)+",85%,"+(L-2)+"%)";b.btn=m==="dark"?"#06060a":"#ffffff"}
+    else{b.ac=$("c1").value;b.ac2=$("c2").value;b.btn=lum(b.ac)>0.55?"#06060a":"#ffffff"}
+    return b;
+  }
+  return THEMES[t];
+}
+
+function clean(html,fix,link){
+  var d=document.createElement("div");d.innerHTML=html;
+  d.querySelectorAll("script,iframe,style,object,embed,form,link,svg").forEach(function(e){e.remove()});
+  d.querySelectorAll("*").forEach(function(e){Array.prototype.slice.call(e.attributes).forEach(function(a){if(/^on/i.test(a.name)||/^\s*javascript:/i.test(a.value))e.removeAttribute(a.name)})});
+  d.querySelectorAll("img").forEach(function(i){i.setAttribute("src",fix(i.getAttribute("src")||""));i.setAttribute("loading","lazy")});
+  d.querySelectorAll("a").forEach(function(a){var h=a.getAttribute("href")||"";a.setAttribute("href",/^(https?:|#|mailto:)/.test(h)?h:link(h));a.setAttribute("target","_blank");a.setAttribute("rel","noopener")});
+  return d.innerHTML;
+}
+
+function cover(r,T){
+  var ini=esc(r.name.replace(/[^a-z0-9]/ig,"").slice(0,2).toUpperCase()||"GH");
+  return '<svg viewBox="0 0 800 440" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+T.ac+'"/><stop offset="1" stop-color="'+T.ac2+'"/></linearGradient><pattern id="p" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="'+T.bd+'"/></pattern></defs><rect width="800" height="440" fill="'+T.card+'"/><rect width="800" height="440" fill="url(#p)"/><circle cx="630" cy="100" r="150" fill="url(#g)" opacity=".5"/><circle cx="150" cy="380" r="120" fill="url(#g)" opacity=".35"/><rect x="250" y="120" width="300" height="200" rx="26" fill="'+T.bg+'" opacity=".6"/><text x="400" y="262" text-anchor="middle" font-size="130" font-weight="800" fill="url(#g)" font-family="system-ui,sans-serif">'+ini+'</text></svg>';
+}
+
+function gen(S,T,O){
+  var r=S.r,md=S.md,langs=S.langs||{};
+  var base="https://raw.githubusercontent.com/"+r.full_name+"/"+r.default_branch+"/";
+  var fix=function(u){return /^(https?:|data:)/.test(u)?u:base+u.replace(/^\.?\//,"")};
+  var link=function(u){return"https://github.com/"+r.full_name+"/blob/"+r.default_branch+"/"+u.replace(/^\.?\//,"")};
+  var imgs=[],re=/!\[[^\]]*\]\(([^)\s]+)|<img[^>]+src=["']([^"']+)/g,m;
+  while((m=re.exec(md))){var u=m[1]||m[2];if(u&&!/shields\.io|badge|travis|codecov|workflows|\.svg(\?|$)|star-history|contrib\.rocks/i.test(u))imgs.push(fix(u))}
+  var logo=null,shots=[];
+  imgs.forEach(function(u){if(!logo&&/logo|icon/i.test(u))logo=u;else shots.push(u)});
+  shots=shots.filter(function(u,i){return shots.indexOf(u)===i});
+  var hero=shots[0],gallery=shots.slice(1,7);
+  var toks=marked.lexer(md),secs=[],cur={h:"",d:0,t:[]};
+  toks.forEach(function(k){if(k.type==="heading"&&k.depth<=2){secs.push(cur);cur={h:k.text,d:k.depth,t:[]}}else cur.t.push(k)});
+  secs.push(cur);
+  var find=function(rx){return secs.filter(function(s){return rx.test(s.h)})[0]};
+  var fs=find(/feature|why|highlight|what you get|capabilit/i),ins=find(/install|getting started|quick ?start|usage/i);
+  var tag=r.description;
+  if(!tag){secs.forEach(function(s){if(!tag)s.t.forEach(function(k){if(!tag&&k.type==="paragraph"&&!/^!?\[|^<|^\s*$/.test(k.text))tag=strip(k.text)})})}
+  tag=tag||"Open source project on GitHub";
+  var pool=fs?fs.t:[],items=[];
+  if(!pool.length)secs.forEach(function(s){if(!pool.length)s.t.forEach(function(k){if(k.type==="list"&&!pool.length)pool=[k]})});
+  pool.forEach(function(k){if(k.type==="list")k.items.forEach(function(i){items.push(i.text)})});
+  items=items.slice(0,6);
+  var cards=items.map(function(t,i){
+    var title="",desc=t,p=t.replace(/^\*\*(.+?)\*\*\s*[:\-–—]?\s*/,function(_,a){title=a;return""});
+    if(title)desc=p;else{var s=t.split(/\s[-–—]\s|:\s/);if(s.length>1&&s[0].length<=40){title=s[0];desc=s.slice(1).join(" - ")}}
+    var em=emoji(t,i);
+    return '<div class="c rv" style="transition-delay:'+(i*70)+'ms"><div class="ic">'+em+'</div><div>'+(title?'<h3>'+plain(title)+'</h3>':'')+'<p>'+plain(desc)+'</p></div></div>';
+  }).join("");
+  var codes=[];
+  if(ins)ins.t.forEach(function(k){if(k.type==="code"&&codes.length<3)codes.push(k.text)});
+  if(!codes.length)toks.forEach(function(k){if(k.type==="code"&&!codes.length&&/^\s*(npm|pnpm|yarn|pip|pipx|brew|cargo|go|git|docker|npx|curl)\b/m.test(k.text))codes.push(k.text)});
+  var codeHtml=codes.map(function(c){return'<div class="code rv"><button class="cp">Copy</button><pre><code>'+esc(c)+'</code></pre></div>'}).join("");
+  var skip=/license|contribut|credit|acknowledg|sponsor|star history|table of contents|changelog|contributors|backers/i;
+  var docs=O.docs?secs.filter(function(s){return s.d===2&&s!==fs&&s!==ins&&s.h&&s.t.length&&!skip.test(s.h)}).slice(0,4).map(function(s){
+    var html=clean(marked.parse(s.t.map(function(k){return k.raw}).join("")),fix,link);
+    return'<details class="rv"><summary>'+plain(s.h)+'</summary><div class="md">'+html+'</div></details>';
+  }).join(""):"";
+  var total=0,keys=Object.keys(langs);keys.forEach(function(k){total+=langs[k]});
+  var lb="",lg="";
+  if(total){keys.sort(function(a,b){return langs[b]-langs[a]}).slice(0,6).forEach(function(k,i){
+    var c=LC[k]||["#6ee7b7","#38bdf8","#f472b6","#facc15","#a78bfa","#fb923c"][i%6],pc=langs[k]/total*100;
+    lb+='<i style="width:'+pc+'%;background:'+c+'"></i>';
+    if(i<5)lg+='<span><b style="background:'+c+'"></b>'+esc(k)+' '+pc.toFixed(1)+'%</span>';
+  })}
+  var fmt=function(n){return n>=1000?(n/1000).toFixed(1).replace(/\.0$/,"")+"k":n};
+  var upd=r.pushed_at?new Date(r.pushed_at).toLocaleDateString("en",{month:"short",year:"numeric"}):"";
+  var topics=(r.topics||[]).slice(0,5).map(function(t){return'<span>'+esc(t)+'</span>'}).join("");
+  var lic=r.license&&r.license.spdx_id&&r.license.spdx_id!=="NOASSERTION"?r.license.spdx_id:"";
+  var fav="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="'+T.ac+'"/><text x="32" y="44" text-anchor="middle" font-size="34" font-weight="800" font-family="sans-serif" fill="'+T.btn+'">'+esc((r.name[0]||"G").toUpperCase())+'</text></svg>');
+  var css=":root{--bg:"+T.bg+";--fg:"+T.fg+";--mu:"+T.mu+";--card:"+T.card+";--ac:"+T.ac+";--ac2:"+T.ac2+";--bd:"+T.bd+";--btn:"+T.btn+";--r:"+O.rad+"}"+
+  "*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:17px/1.65 "+FONTS[O.font]+";background:var(--bg);color:var(--fg);overflow-x:hidden}"+
+  ".w{max-width:1040px;margin:0 auto;padding:0 22px}.top{position:relative;overflow:hidden}"+
+  ".bg{position:absolute;inset:0;z-index:0;pointer-events:none}.top .w{position:relative;z-index:1}"+
+  ".bg i{display:none}.bg.aurora i{display:block;position:absolute;width:520px;height:520px;border-radius:50%;filter:blur(100px);opacity:.33;animation:fl 14s ease-in-out infinite alternate}"+
+  ".bg.aurora i:first-child{background:var(--ac);left:4%;top:-120px}.bg.aurora i:last-child{background:var(--ac2);right:4%;top:30px;animation-delay:-7s}"+
+  "@keyframes fl{to{transform:translate(70px,50px) scale(1.18)}}"+
+  ".bg.mesh{background:radial-gradient(620px 420px at 15% 8%,var(--ac),transparent 70%),radial-gradient(620px 420px at 88% 18%,var(--ac2),transparent 70%);opacity:.3}"+
+  ".bg.grid{background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:46px 46px;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse at 50% 0,#000 25%,transparent 72%)}"+
+  ".bg.dots{background-image:radial-gradient(var(--ac) 1.3px,transparent 1.6px);background-size:24px 24px;opacity:.4;-webkit-mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 0,#000 20%,transparent 70%)}"+
+  "nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}nav b{display:flex;align-items:center;gap:10px;font-size:1.15rem}nav img{height:30px;border-radius:8px}"+
+  "nav a{color:var(--mu);text-decoration:none;margin-left:18px;font-size:.95rem}nav a:hover{color:var(--fg)}"+
+  ".hero{text-align:center;padding:48px 0 70px}.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}.pills span{font-size:.8rem;padding:4px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu)}"+
+  ".hero h1{font-size:clamp(2.6rem,8vw,5rem);line-height:1.02;margin:0 0 18px;letter-spacing:-.03em;background:linear-gradient(120deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}"+
+  ".hero>p{color:var(--mu);font-size:1.3rem;max-width:680px;margin:0 auto 30px}"+
+  ".btn{display:inline-block;padding:14px 26px;border-radius:calc(var(--r)*.7);background:linear-gradient(120deg,var(--ac),var(--ac2));color:var(--btn);font-weight:700;text-decoration:none;margin:5px;transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-3px);box-shadow:0 14px 30px -12px var(--ac)}"+
+  ".btn.o{background:transparent;color:var(--fg);border:1px solid var(--bd)}"+
+  ".stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 0}.stats span{font-size:.9rem;color:var(--mu);padding:6px 14px;border:1px solid var(--bd);border-radius:99px;background:var(--card)}.stats b{color:var(--fg)}"+
+  ".win{margin:50px auto 0;max-width:900px;border:1px solid var(--bd);border-radius:var(--r);overflow:hidden;background:var(--card);box-shadow:0 50px 110px -50px var(--ac);text-align:left}"+
+  ".win .bar{display:flex;gap:7px;padding:11px 15px;border-bottom:1px solid var(--bd)}.win .bar i{width:11px;height:11px;border-radius:50%;background:var(--bd)}.win .bar i:nth-child(1){background:#ff5f57}.win .bar i:nth-child(2){background:#febc2e}.win .bar i:nth-child(3){background:#28c840}"+
+  ".win img{display:block;width:100%}"+
+  "h2{font-size:clamp(1.7rem,4vw,2.4rem);text-align:center;margin:90px 0 34px;letter-spacing:-.02em}"+
+  ".g{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}"+
+  ".c{display:flex;gap:16px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:22px;transition:transform .25s,border-color .25s}.c:hover{transform:translateY(-5px);border-color:var(--ac)}"+
+  ".c h3{margin:0 0 4px;font-size:1.1rem}.c p{margin:0;color:var(--mu);font-size:.98rem}"+
+  ".ic{flex:none;width:46px;height:46px;border-radius:calc(var(--r)*.6);background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-size:1.4rem}"+
+  ".gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}.gal .win{margin:0;max-width:none}"+
+  ".lb{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--bd)}.lb i{display:block}"+
+  ".lg{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:16px;color:var(--mu);font-size:.92rem}.lg b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}"+
+  ".code{position:relative;margin-bottom:14px}.code pre{margin:0;background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:22px;overflow:auto;font:.92rem/1.6 "+FONTS.mono+"}.code code{color:var(--ac)}"+
+  ".cp{position:absolute;right:12px;top:12px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);border-radius:8px;padding:4px 12px;font-size:.8rem;cursor:pointer}"+
+  "details{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:6px 22px;margin-bottom:12px}summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none}summary::after{content:'+';float:right;color:var(--ac);font-size:1.4rem;line-height:1}details[open] summary::after{content:'–'}"+
+  ".md{color:var(--mu);padding-bottom:14px;font-size:.98rem;overflow-x:auto}.md a{color:var(--ac)}.md img{max-width:100%;border-radius:12px}.md pre{background:var(--bg);padding:14px;border-radius:12px;overflow:auto}.md code{color:var(--ac)}.md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--bd);padding:6px 10px}"+
+  ".cta{text-align:center;margin:100px 0 24px;padding:64px 22px;border:1px solid var(--bd);border-radius:calc(var(--r)*1.3);background:var(--card);position:relative;overflow:hidden}.cta::before{content:'';position:absolute;inset:-40%;background:radial-gradient(circle,var(--ac),transparent 60%);opacity:.14}.cta>*{position:relative}"+
+  ".cta h2{margin:0 0 22px}footer{text-align:center;color:var(--mu);padding:30px 0 56px;font-size:.92rem}footer a{color:var(--ac);text-decoration:none}"+
+  ".rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}"+
+  "@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.bg i{animation:none}}";
+  var scr='(function(){var o=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");o.unobserve(x.target)}})},{threshold:.1});document.querySelectorAll(".rv").forEach(function(e){o.observe(e)});document.querySelectorAll(".cp").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.parentNode.querySelector("code").textContent).then(function(){b.textContent="Copied!";setTimeout(function(){b.textContent="Copy"},1500)})}})})();';
+  var navLinks=(items.length?'<a href="#features">Features</a>':'')+(codes.length?'<a href="#install">Install</a>':'')+'<a href="'+esc(r.html_url)+'">GitHub</a>';
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<title>'+esc(r.name)+' – '+esc(tag)+'</title><meta name="description" content="'+esc(tag)+'">'+
+  '<meta property="og:title" content="'+esc(r.name)+'"><meta property="og:description" content="'+esc(tag)+'"><meta property="og:image" content="og.png"><meta name="twitter:card" content="summary_large_image">'+
+  '<link rel="icon" href="'+fav+'"><style>'+css+'</style></head><body>'+
+  '<div class="top"><div class="bg '+O.bg+'"><i></i><i></i></div><div class="w">'+
+  '<nav><b>'+(logo?'<img src="'+esc(logo)+'" alt="">':'')+esc(r.name)+'</b><span>'+navLinks+'</span></nav>'+
+  '<header class="hero"><div class="pills">'+topics+'</div><h1>'+esc(r.name)+'</h1><p>'+esc(tag)+'</p>'+
+  '<a class="btn" href="'+esc(r.html_url)+'">⭐ Star on GitHub</a>'+(codes.length?'<a class="btn o" href="#install">Get started</a>':'')+(r.homepage?'<a class="btn o" href="'+esc(r.homepage)+'">Live site</a>':'')+
+  '<div class="stats"><span>★ <b>'+fmt(r.stargazers_count)+'</b> stars</span><span>⑂ <b>'+fmt(r.forks_count)+'</b> forks</span>'+(r.language?'<span>● <b>'+esc(r.language)+'</b></span>':'')+(lic?'<span><b>'+esc(lic)+'</b></span>':'')+(upd?'<span>Updated <b>'+upd+'</b></span>':'')+'</div>'+
+  '<div class="win rv"><div class="bar"><i></i><i></i><i></i></div>'+(hero?'<img src="'+esc(hero)+'" alt="'+esc(r.name)+' preview">':cover(r,T))+'</div>'+
+  '</header></div></div><div class="w">'+
+  (cards?'<h2 id="features" class="rv">Features</h2><div class="g">'+cards+'</div>':'')+
+  (O.gal&&gallery.length?'<h2 class="rv">Screenshots</h2><div class="gal">'+gallery.map(function(u){return'<div class="win rv"><div class="bar"><i></i><i></i><i></i></div><img src="'+esc(u)+'" alt="" loading="lazy"></div>'}).join("")+'</div>':'')+
+  (lb?'<h2 class="rv">Built with</h2><div class="lb rv">'+lb+'</div><div class="lg">'+lg+'</div>':'')+
+  (codeHtml?'<h2 id="install" class="rv">Get started</h2>'+codeHtml:'')+
+  (docs?'<h2 class="rv">Learn more</h2>'+docs:'')+
+  '<div class="cta rv"><h2>Like '+esc(r.name)+'? Give it a star ⭐</h2><a class="btn" href="'+esc(r.html_url)+'">Star on GitHub</a><a class="btn o" href="'+esc(r.html_url)+'/issues">Report an issue</a></div>'+
+  '<footer>'+(lic?esc(lic)+' licensed · ':'')+'Made with <a href="https://gvrx404.github.io/pagemyrepo">PageMyRepo</a></footer></div>'+
+  '<scr'+'ipt>'+scr+'<\/script></body></html>';
+}
+
+function render(){
+  if(!S)return;
+  $("cw").style.display=$("theme").value==="custom"?"flex":"none";
+  var T=getTheme(S.r);
+  last=gen(S,T,{bg:$("bg").value,font:$("font").value,rad:$("rad").value,gal:$("gal").checked,docs:$("docs").checked});
+  $("pv").srcdoc=last;
+}
+async function run(){
+  var rp=parseRepo($("repo").value);
+  if(!rp){$("msg").textContent="Valid GitHub link ya owner/repo daalo.";return}
+  $("msg").textContent="Repo la raha hoon...";
+  try{
+    var a=await fetch("https://api.github.com/repos/"+rp);
+    if(a.status===403)throw new Error("GitHub API limit (60/hr). Thodi der baad try karo.");
+    if(!a.ok)throw new Error("Repo nahi mila (private ya galat link?).");
+    var r=await a.json(),md="",langs={};
+    try{var b=await fetch("https://api.github.com/repos/"+rp+"/readme",{headers:{Accept:"application/vnd.github.raw"}});if(b.ok)md=await b.text()}catch(e){}
+    try{var l=await fetch("https://api.github.com/repos/"+rp+"/languages");if(l.ok)langs=await l.json()}catch(e){}
+    S={r:r,md:md,langs:langs};
+    $("panel").style.display="block";render();$("msg").textContent="Ready! ✅ Themes aur colors neeche badal ke dekho.";
+  }catch(e){$("msg").textContent="Error: "+e.message}
+}
+
+function wrapText(x,t,mx,y,lh){
+  var w=t.split(" "),l="";
+  for(var i=0;i<w.length;i++){var tt=l+w[i]+" ";if(x.measureText(tt).width>mx&&l){x.fillText(l.trim(),60,y);y+=lh;l=w[i]+" "}else l=tt}
+  x.fillText(l.trim(),60,y);
+}
+function og(){
+  if(!S)return;var r=S.r,T=getTheme(r),c=document.createElement("canvas");c.width=1200;c.height=630;var x=c.getContext("2d");
+  x.fillStyle=T.bg;x.fillRect(0,0,1200,630);
+  var g=x.createRadialGradient(1050,60,0,1050,60,620);g.addColorStop(0,T.ac);g.addColorStop(1,"rgba(0,0,0,0)");x.globalAlpha=.4;x.fillStyle=g;x.fillRect(0,0,1200,630);
+  g=x.createRadialGradient(100,640,0,100,640,520);g.addColorStop(0,T.ac2);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,1200,630);x.globalAlpha=1;
+  var gg=x.createLinearGradient(60,0,700,0);gg.addColorStop(0,T.ac);gg.addColorStop(1,T.ac2);
+  x.fillStyle=gg;x.font="800 112px system-ui,Segoe UI,Arial,sans-serif";x.fillText(r.name.slice(0,18),60,250);
+  x.fillStyle=T.fg;x.font="400 36px system-ui,Segoe UI,Arial,sans-serif";
+  var d=(r.description||"Open source on GitHub");if(d.length>130)d=d.slice(0,127)+"...";wrapText(x,d,1000,340,50);
+  x.fillStyle=T.mu;x.font="600 30px system-ui,Segoe UI,Arial,sans-serif";
+  x.fillText("★ "+r.stargazers_count+"   ⑂ "+r.forks_count+(r.language?"   ● "+r.language:""),60,540);
+  x.fillText("github.com/"+r.full_name,60,585);
+  c.toBlob(function(b){var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="og.png";a.click()});
+}
+
+$("go").onclick=run;
+$("repo").addEventListener("keydown",function(e){if(e.key==="Enter")run()});
+document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){$("repo").value=c.getAttribute("data-r");run()}});
+["theme","mode","bg","font","rad","c1","c2","gal","docs"].forEach(function(i){$(i).addEventListener("input",render);$(i).addEventListener("change",render)});
+$("dl").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([last],{type:"text/html"}));a.download="index.html";a.click()};
+$("cp").onclick=function(){navigator.clipboard.writeText(last).then(function(){$("msg").textContent="Copied ✅"})};
+$("ogb").onclick=og;
+$("tw").onclick=function(){if(S)window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent("Just turned the "+S.r.name+" README into a landing page in 10 seconds with PageMyRepo ⚡ https://gvrx404.github.io/pagemyrepo"))};
+</script>
+</body>
+</html>
